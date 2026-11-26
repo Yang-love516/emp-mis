@@ -3,6 +3,7 @@ package com.lab.emp.entity;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import javax.validation.constraints.DecimalMin;
@@ -36,6 +37,7 @@ public class Emp {
     @Digits(integer = 8, fraction = 2, message = "薪资最多 8 位整数和 2 位小数")
     private BigDecimal salary;
     @NotNull(message = "入职日期不能为空")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
     private LocalDate hireDate;
     @Min(value = 0, message = "状态只能为 0 或 1")
     @Max(value = 1, message = "状态只能为 0 或 1")

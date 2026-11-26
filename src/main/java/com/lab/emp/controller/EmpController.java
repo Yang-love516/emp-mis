@@ -85,9 +85,6 @@ public class EmpController {
             @RequestParam(name = "page", defaultValue = "1") int page,
             @RequestParam(name = "size", defaultValue = "5") int size,
             EmpQueryDTO query) {
-        if (page < 1 || size < 1) {
-            return failure(HttpStatus.BAD_REQUEST, "页码和每页条数必须大于 0");
-        }
         return ResponseEntity.ok(Result.ok(empService.pageQuery(page, size, query)));
     }
 

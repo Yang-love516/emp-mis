@@ -25,7 +25,7 @@ public class LoginController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<Result<Void>> login(@RequestBody Credentials credentials,
+    public ResponseEntity<Result<Void>> login(@RequestBody LoginRequest credentials,
             HttpServletRequest request) {
         if (username.isEmpty() || password.isEmpty()) {
             return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
@@ -44,7 +44,7 @@ public class LoginController {
         return ResponseEntity.ok(Result.ok(null));
     }
 
-    public static class Credentials {
+    public static class LoginRequest {
         private String username;
         private String password;
 
