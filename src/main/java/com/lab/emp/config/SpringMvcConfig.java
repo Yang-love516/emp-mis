@@ -4,6 +4,7 @@ import com.lab.emp.interceptor.LoginInterceptor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.EnableAspectJAutoProxy;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.DefaultServletHandlerConfigurer;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
@@ -12,7 +13,8 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 @Configuration
 @EnableWebMvc
-@ComponentScan({"com.lab.emp.controller", "com.lab.emp.common"})
+@EnableAspectJAutoProxy(proxyTargetClass = true)
+@ComponentScan({"com.lab.emp.controller", "com.lab.emp.common", "com.lab.emp.aspect"})
 public class SpringMvcConfig implements WebMvcConfigurer {
 
     @Value("${EMP_CORS_ORIGIN:http://localhost:5173}")
