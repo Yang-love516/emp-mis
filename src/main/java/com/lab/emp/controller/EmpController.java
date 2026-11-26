@@ -1,6 +1,7 @@
 package com.lab.emp.controller;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.lab.emp.common.BusinessException;
 import com.lab.emp.common.Result;
 import com.lab.emp.dto.EmpQueryDTO;
 import com.lab.emp.entity.Emp;
@@ -73,9 +74,10 @@ public class EmpController {
     @GetMapping("/{id}")
     public ResponseEntity<Result<Emp>> findById(@PathVariable("id") Long id) {
         Emp emp = empService.getById(id);
-        return emp == null
-                ? failure(HttpStatus.NOT_FOUND, "员工不存在")
-                : ResponseEntity.ok(Result.ok(emp));
+        if (emp == null) {
+            throw new BusinessException(HttpStatus.NOT_FOUND, "员工不存在");
+        }
+        return ResponseEntity.ok(Result.ok(emp));
     }
 
     @GetMapping

@@ -12,7 +12,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 @Configuration
 @EnableWebMvc
-@ComponentScan("com.lab.emp.controller")
+@ComponentScan({"com.lab.emp.controller", "com.lab.emp.common"})
 public class SpringMvcConfig implements WebMvcConfigurer {
 
     @Value("${EMP_CORS_ORIGIN:http://localhost:5173}")
