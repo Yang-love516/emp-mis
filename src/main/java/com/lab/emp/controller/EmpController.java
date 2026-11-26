@@ -6,8 +6,10 @@ import com.lab.emp.dto.EmpQueryDTO;
 import com.lab.emp.entity.Emp;
 import com.lab.emp.service.EmpService;
 import java.util.List;
+import javax.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -29,7 +31,10 @@ public class EmpController {
     }
 
     @PostMapping
-    public ResponseEntity<Result<Void>> add(@RequestBody Emp emp) {
+    public ResponseEntity<Result<Void>> add(@Valid @RequestBody Emp emp, BindingResult errors) {
+        if (errors.hasErrors()) {
+            return failure(HttpStatus.BAD_REQUEST, errors.getFieldErrors().get(0).getDefaultMessage());
+        }
         if (emp.getEmpId() != null) {
             return failure(HttpStatus.BAD_REQUEST, "新增员工时无需提供编号");
         }
