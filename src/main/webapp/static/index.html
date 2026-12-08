@@ -1,314 +1,1447 @@
 <!doctype html>
 <html lang="zh-CN">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>EMP 员工管理</title>
+<meta name="color-scheme" content="light">
+<title>EMP 员工管理系统</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f5f4;color:#192c28;font:15px system-ui,sans-serif}header{background:#10352d;color:white;padding:20px max(24px,calc((100vw - 1192px)/2));font-weight:700;letter-spacing:.08em;white-space:nowrap}main{max-width:1240px;margin:42px auto;padding:0 24px}h1{font-size:34px;margin:0 0 12px}h2{margin:0 0 20px}p{margin:0 0 20px;color:#526762}.card,dialog{background:white;border:1px solid #dce5e1;border-radius:14px;padding:24px;box-shadow:0 8px 30px #10352d0b}#login{max-width:440px;margin:64px auto}form,label{display:grid;gap:8px}form{gap:16px}input,select,button{font:inherit;border:1px solid #aabcb5;border-radius:7px;padding:9px 12px;color:inherit;background:white;min-width:0}input[type=checkbox]{accent-color:#12644e}button{cursor:pointer;font-weight:600}button.primary{background:#12644e;border-color:#12644e;color:white}button.danger{color:#9f302b}button:disabled{opacity:.48;cursor:default}button:hover:not(:disabled){filter:brightness(.93)}.toolbar,.filters,.pager,.actions{display:flex;align-items:end;gap:10px;flex-wrap:wrap}.toolbar,.pager{justify-content:space-between}.filters{margin:20px 0}.filters input{width:160px}.table{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}td,th{padding:12px 10px;border-bottom:1px solid #e5ece9}th{background:#f3f7f5;color:#466158;font-size:13px}td button{padding:5px 8px}.badge{border-radius:20px;padding:3px 9px;background:#deefe7;color:#205840}.inactive{background:#edf0ef;color:#53625e}.pager{margin-top:16px;align-items:center}.notice{min-height:24px;color:#9f302b}.success{color:#12644e}dialog{width:min(540px,calc(100% - 24px));color:inherit}dialog::backdrop{background:#152d28a0}.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}.empty{text-align:center;padding:30px;color:#526762}[hidden]{display:none!important}@media(max-width:520px){main{margin-top:24px;padding:0 12px}.card{padding:16px}.fields{grid-template-columns:1fr}}
+:root{
+  --bg:#f2f6f4;
+  --surface:#ffffff;
+  --ink:#10231e;
+  --muted:#5b6f68;
+  --line:#e3ebe7;
+  --brand:#0f766e;
+  --brand-strong:#0b5d56;
+  --brand-soft:#e6f4f0;
+  --danger:#b42318;
+  --danger-soft:#fdecea;
+  --radius:16px;
+  --shadow:0 12px 32px rgba(15,53,45,.08);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:15px/1.55 "Inter","Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3,p{margin:0}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+
+/* ---------- 登录 ---------- */
+.login-shell{
+  min-height:100vh;
+  display:grid;
+  place-items:center;
+  padding:40px 20px;
+  background:
+    radial-gradient(1100px 560px at 8% -12%,#d9f1ea 0%,rgba(217,241,234,0) 62%),
+    radial-gradient(900px 500px at 102% 108%,#e4ecfb 0%,rgba(228,236,251,0) 58%),
+    var(--bg);
+}
+.login-card{
+  display:grid;
+  grid-template-columns:minmax(0,1.02fr) minmax(380px,.98fr);
+  width:100%;
+  max-width:1040px;
+  background:var(--surface);
+  border:1px solid rgba(15,118,110,.09);
+  border-radius:26px;
+  overflow:hidden;
+  box-shadow:0 32px 90px rgba(15,53,45,.16);
+}
+.login-brand{
+  position:relative;
+  padding:52px 48px;
+  color:#eafaf5;
+  background:linear-gradient(158deg,#0f3d36 0%,#11564b 52%,#0b6b5f 100%);
+  overflow:hidden;
+}
+.login-brand::before,
+.login-brand::after{
+  content:"";
+  position:absolute;
+  border-radius:50%;
+  border:1px solid rgba(234,250,245,.16);
+  pointer-events:none;
+}
+.login-brand::before{width:420px;height:420px;right:-160px;top:-160px}
+.login-brand::after{width:280px;height:280px;left:-120px;bottom:-130px;background:rgba(255,255,255,.04)}
+.brand-row{display:flex;align-items:center;gap:12px}
+.brand-mark{
+  width:44px;height:44px;flex:none;
+  display:grid;place-items:center;
+  border-radius:13px;
+  background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.24);
+  font-size:20px;font-weight:700;letter-spacing:.04em;
+}
+.brand-text{display:flex;flex-direction:column;line-height:1.2}
+.brand-text strong{font-size:17px;letter-spacing:.16em}
+.brand-text small{font-size:12px;letter-spacing:.12em;color:rgba(234,250,245,.72)}
+.login-brand h1{
+  position:relative;
+  margin-top:56px;
+  font-size:32px;
+  line-height:1.38;
+  font-weight:650;
+  letter-spacing:.01em;
+}
+.login-brand>p{
+  position:relative;
+  margin-top:18px;
+  max-width:34ch;
+  color:rgba(234,250,245,.76);
+  font-size:14px;
+}
+.brand-points{
+  position:relative;
+  list-style:none;
+  margin:40px 0 0;
+  padding:0;
+  display:grid;
+  gap:14px;
+}
+.brand-points li{
+  display:flex;align-items:center;gap:10px;
+  color:rgba(234,250,245,.9);
+  font-size:14px;
+}
+.brand-points li::before{
+  content:"";
+  width:18px;height:18px;flex:none;
+  border-radius:50%;
+  background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.3);
+  background-image:linear-gradient(135deg,rgba(255,255,255,.9),rgba(255,255,255,.35));
+  background-size:8px 8px;
+  background-repeat:no-repeat;
+  background-position:center;
+}
+.login-form-side{padding:52px 48px;display:flex;flex-direction:column;justify-content:center}
+.login-form-side h2{font-size:23px;font-weight:650;letter-spacing:.01em}
+.login-form-side .hint{margin-top:8px;color:var(--muted);font-size:13px}
+#loginForm{display:grid;gap:16px;margin-top:28px}
+.field{display:grid;gap:7px;min-width:0}
+.field>span{font-size:13px;font-weight:500;color:var(--muted);letter-spacing:.02em}
+.field em{font-style:normal;color:var(--danger)}
+input,select{
+  width:100%;
+  height:42px;
+  padding:0 12px;
+  border:1px solid #cfdcd7;
+  border-radius:10px;
+  background:#fff;
+  color:var(--ink);
+  transition:border-color .16s,box-shadow .16s,background .16s;
+}
+input::placeholder{color:#9aaca6}
+input:focus,select:focus{
+  outline:none;
+  border-color:var(--brand);
+  box-shadow:0 0 0 3px rgba(15,118,110,.14);
+}
+input:disabled,select:disabled{background:#f4f7f6;color:#90a29c}
+.password-wrap{position:relative}
+.password-wrap input{padding-right:56px}
+.password-wrap button{
+  position:absolute;right:6px;top:6px;
+  height:30px;padding:0 9px;
+  border:none;border-radius:8px;
+  background:transparent;color:var(--muted);
+  font-size:12px;
+}
+.password-wrap button:hover{background:#eef4f2;color:var(--ink)}
+.form-error{
+  margin:0;
+  padding:10px 12px;
+  border-radius:10px;
+  background:var(--danger-soft);
+  border:1px solid #f6c9c4;
+  color:var(--danger);
+  font-size:13px;
+}
+.footnote{margin-top:22px;color:#8a9c96;font-size:12px;line-height:1.6}
+
+/* ---------- 按钮 ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  height:42px;padding:0 16px;
+  border:1px solid #d3dfda;
+  border-radius:10px;
+  background:#fff;
+  color:var(--ink);
+  font-size:14px;font-weight:550;
+  white-space:nowrap;
+  transition:background .16s,border-color .16s,box-shadow .16s,transform .1s;
+}
+.btn:hover:not(:disabled){background:#f6faf8;border-color:#bfd0c9}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-primary{
+  border-color:transparent;
+  background:linear-gradient(180deg,#12897a,#0f766e);
+  color:#fff;
+  box-shadow:0 8px 18px rgba(15,118,110,.22);
+}
+.btn-primary:hover:not(:disabled){background:linear-gradient(180deg,#149a89,#0d6b63)}
+.btn-danger{background:#b42318;border-color:transparent;color:#fff}
+.btn-danger:hover:not(:disabled){background:#9d1d13}
+.btn-danger-ghost{color:var(--danger);border-color:#f0c4bf;background:#fff}
+.btn-danger-ghost:hover:not(:disabled){background:var(--danger-soft);border-color:#e8a49d}
+.btn-block{width:100%}
+.btn-sm{height:32px;padding:0 10px;border-radius:8px;font-size:13px}
+
+/* ---------- 应用框架 ---------- */
+.app{min-height:100vh;display:flex;flex-direction:column}
+.topbar{
+  position:sticky;top:0;z-index:20;
+  background:rgba(255,255,255,.88);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-inner{
+  max-width:1180px;margin:0 auto;width:100%;
+  padding:13px 24px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+}
+.topbar .brand-mark{
+  width:36px;height:36px;border-radius:11px;
+  background:linear-gradient(160deg,#12897a,#0b5d56);
+  border:none;
+  color:#fff;font-size:16px;
+}
+.topbar .brand-text strong{font-size:15px}
+.topbar .brand-text small{font-size:11px;color:var(--muted)}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.conn{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:6px 11px;border-radius:999px;
+  background:var(--brand-soft);color:var(--brand-strong);
+  font-size:12px;font-weight:550;
+}
+.conn i{width:7px;height:7px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 3px rgba(22,163,74,.16)}
+.user-chip{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:6px 12px 6px 6px;border-radius:999px;
+  background:#f2f6f4;border:1px solid var(--line);
+  font-size:13px;color:#33463f;
+}
+.user-chip::before{
+  content:"";
+  width:26px;height:26px;border-radius:50%;
+  background:linear-gradient(160deg,#9fd8ca,#0f766e);
+}
+.page{width:100%;max-width:1180px;margin:0 auto;padding:34px 24px 72px}
+
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.page-head h1{font-size:27px;font-weight:650;letter-spacing:.01em}
+.page-head p{margin-top:6px;color:var(--muted);font-size:14px}
+.head-actions{display:flex;gap:10px;flex-wrap:wrap}
+
+.card{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+}
+.filter-card{margin-top:22px;padding:18px 20px}
+.filters{
+  display:grid;
+  grid-template-columns:minmax(180px,1.5fr) minmax(140px,1fr) minmax(140px,1fr) auto;
+  gap:14px;
+  align-items:end;
+}
+.filter-actions{display:flex;gap:10px}
+
+.table-card{margin-top:16px;padding:0;overflow:hidden}
+.table-toolbar{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  padding:14px 20px;
+  border-bottom:1px solid var(--line);
+}
+.batch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.batch-info{font-size:13px;color:var(--muted)}
+.pager-size{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.pager-size select{width:76px;height:34px;padding:0 8px}
+
+.table-wrap{position:relative;overflow-x:auto}
+table{width:100%;border-collapse:separate;border-spacing:0;min-width:960px}
+th,td{
+  padding:13px 14px;
+  text-align:left;
+  border-bottom:1px solid var(--line);
+  white-space:nowrap;
+  font-size:14px;
+  vertical-align:middle;
+}
+thead th{
+  position:sticky;top:0;z-index:1;
+  background:#f7faf9;
+  color:#6b8079;
+  font-size:11.5px;
+  font-weight:600;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+tbody tr{transition:background .14s}
+tbody tr:hover{background:#f7fbf9}
+tbody tr:last-child td{border-bottom:none}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.check-col{width:44px}
+.check-col input{width:16px;height:16px;accent-color:var(--brand);cursor:pointer}
+.actions-col{text-align:right}
+th.actions-col{text-align:right}
+.row-actions{display:inline-flex;gap:6px}
+.link-btn{
+  height:30px;padding:0 9px;
+  border:1px solid transparent;border-radius:8px;
+  background:transparent;color:var(--brand-strong);
+  font-size:13px;font-weight:550;
+}
+.link-btn:hover{background:var(--brand-soft)}
+.link-btn.danger{color:var(--danger)}
+.link-btn.danger:hover{background:var(--danger-soft)}
+.person{display:flex;align-items:center;gap:10px;min-width:0}
+.avatar{
+  width:30px;height:30px;flex:none;
+  display:grid;place-items:center;
+  border-radius:50%;
+  color:#fff;font-size:12.5px;font-weight:600;
+}
+.person-name{font-weight:550;color:#1b332c}
+.badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 10px;border-radius:999px;
+  background:#e7f6ef;color:#0b6b4f;
+  font-size:12px;font-weight:600;
+}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.badge.off{background:#f1f3f2;color:#6a7873}
+.empty-cell{text-align:center;padding:56px 16px;color:var(--muted)}
+.empty-cell strong{display:block;font-size:15px;color:#33463f;margin-bottom:6px}
+.empty-cell span{font-size:13px}
+.loading-state{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  background:rgba(255,255,255,.74);
+  backdrop-filter:blur(1.5px);
+  color:var(--muted);
+  font-size:14px;
+  z-index:3;
+}
+.spinner{
+  width:17px;height:17px;
+  border:2px solid rgba(15,118,110,.2);
+  border-top-color:var(--brand);
+  border-radius:50%;
+  animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.pager{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  padding:14px 20px;
+  border-top:1px solid var(--line);
+}
+.pager-nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.page-btn{
+  min-width:36px;height:36px;padding:0 10px;
+  border:1px solid var(--line);border-radius:9px;
+  background:#fff;color:#33463f;
+  font-size:13px;
+  transition:background .14s,border-color .14s,color .14s;
+}
+.page-btn:hover:not(:disabled):not(.is-active){background:#f4f8f6;border-color:#c9d8d2}
+.page-btn.is-active{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+.page-btn:disabled{opacity:.42;cursor:not-allowed}
+.pager-gap{color:#9aaca6;padding:0 2px}
+.pager-info{font-size:13px;color:var(--muted)}
+
+/* ---------- 弹窗 ---------- */
+dialog{
+  width:min(680px,calc(100vw - 32px));
+  margin:auto;
+  padding:0;
+  border:none;
+  border-radius:20px;
+  background:var(--surface);
+  color:var(--ink);
+  box-shadow:0 36px 90px rgba(10,34,28,.32);
+}
+dialog::backdrop{background:rgba(10,30,26,.46);backdrop-filter:blur(3px)}
+.dialog-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:20px 24px;
+  border-bottom:1px solid var(--line);
+}
+.dialog-head h2{font-size:18px;font-weight:650}
+.icon-btn{
+  width:34px;height:34px;
+  display:grid;place-items:center;
+  border:none;border-radius:9px;
+  background:transparent;color:var(--muted);
+  font-size:20px;line-height:1;
+}
+.icon-btn:hover{background:#f0f5f3;color:var(--ink)}
+.dialog-body{padding:22px 24px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-grid .span-2{grid-column:1/-1}
+.dialog .form-error{margin-top:16px}
+.dialog-foot{
+  display:flex;justify-content:flex-end;gap:10px;
+  padding:16px 24px;
+  border-top:1px solid var(--line);
+  background:#fafcfb;
+}
+.dialog-sm{width:min(440px,calc(100vw - 32px))}
+.dialog-sm .dialog-body h2{font-size:18px;font-weight:650}
+.dialog-sm .dialog-body p{margin-top:10px;color:var(--muted);font-size:14px;line-height:1.65}
+
+/* ---------- 提示 ---------- */
+#toastHost{
+  position:fixed;right:20px;bottom:20px;z-index:100;
+  display:grid;gap:10px;justify-items:end;
+  pointer-events:none;
+}
+.toast{
+  max-width:min(360px,calc(100vw - 40px));
+  padding:12px 16px;
+  border-radius:12px;
+  background:#0f2f28;color:#eafaf5;
+  font-size:13.5px;
+  box-shadow:0 16px 40px rgba(10,34,28,.28);
+  opacity:0;transform:translateY(10px);
+  transition:opacity .24s ease,transform .24s ease;
+}
+.toast.show{opacity:1;transform:none}
+.toast-success{background:#0b5d4e}
+.toast-error{background:#7f1d1d}
+
+@media (max-width:900px){
+  .login-card{grid-template-columns:1fr;max-width:520px}
+  .login-brand{display:none}
+  .login-form-side{padding:40px 32px}
+  .filters{grid-template-columns:1fr 1fr}
+  .filter-actions{grid-column:1/-1;justify-content:flex-end}
+  .page{padding:26px 16px 56px}
+  .topbar-inner{padding:12px 16px}
+}
+@media (max-width:560px){
+  .login-shell{padding:20px 14px}
+  .login-form-side{padding:32px 22px}
+  .filters{grid-template-columns:1fr}
+  .page-head h1{font-size:23px}
+  .head-actions{width:100%}
+  .head-actions .btn{flex:1}
+  .form-grid{grid-template-columns:1fr}
+  .user-chip{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
 </style>
-<header>EMP 员工管理系统</header>
-<main>
-<section id="login" class="card" hidden>
-<h1>登录</h1><p>使用后端配置的账号进入员工管理。</p>
-<form id="login-form">
-<label>账号<input name="username" autocomplete="username" required></label>
-<label>密码<input name="password" type="password" autocomplete="current-password" required></label>
-<label>后端地址<input name="backend" type="url" required placeholder="http://localhost:8080/emp-mis"></label>
-<div id="login-notice" class="notice" role="status"></div>
-<button class="primary">登录</button>
-</form>
-</section>
-<section id="dashboard" hidden>
-<div class="toolbar"><div><h1>员工档案</h1><p>筛选员工，维护岗位、部门及在职信息。</p></div><button class="primary" id="add">新增员工</button></div>
-<div class="card">
-<form id="filters" class="filters">
-<label>姓名<input name="name" placeholder="输入姓名关键字"></label>
-<label>性别<input name="gender" placeholder="输入完整性别值"></label>
-<label>部门编号<input name="deptId" type="number" min="1" step="1" placeholder="例如 1"></label>
-<button class="primary">查询</button><button type="button" id="reset">重置</button>
-</form>
-<div class="actions"><button class="danger" id="batch" disabled>删除选中</button><span id="selected"></span></div>
-<div id="notice" class="notice" role="status"></div>
-<div class="table"><table>
-<thead><tr><th><input id="all" type="checkbox" aria-label="选择本页全部员工"></th><th>编号</th><th>姓名</th><th>性别</th><th>部门编号</th><th>岗位</th><th>薪资</th><th>入职日期</th><th>状态</th><th>操作</th></tr></thead>
-<tbody id="rows"></tbody>
-</table></div>
-<div class="pager"><span id="summary"></span><div class="actions">
-<label>每页条数<select id="size"><option>5</option><option selected>10</option><option>20</option><option>50</option></select></label>
-<button id="prev">上一页</button><button id="next">下一页</button>
-</div></div>
+</head>
+<body>
+
+<!-- 登录 -->
+<div class="login-shell" id="loginView">
+  <div class="login-card">
+    <aside class="login-brand">
+      <div class="brand-row">
+        <span class="brand-mark">E</span>
+        <div class="brand-text">
+          <strong>EMP</strong>
+          <small>员工管理系统</small>
+        </div>
+      </div>
+      <h1>员工档案管理<br>更简单、更清晰</h1>
+      <p>集中维护员工信息、所属部门与在职状态，支持多条件检索、分页浏览和批量操作。</p>
+      <ul class="brand-points">
+        <li>多条件筛选与分页查询</li>
+        <li>新增、编辑与批量删除</li>
+        <li>会话登录与统一错误提示</li>
+      </ul>
+    </aside>
+    <section class="login-form-side">
+      <h2>登录系统</h2>
+      <p class="hint">使用后端配置的管理员账号进入员工管理。</p>
+      <form id="loginForm" novalidate>
+        <label class="field">
+          <span>账号</span>
+          <input name="username" autocomplete="username" placeholder="请输入账号" required>
+        </label>
+        <label class="field">
+          <span>密码</span>
+          <div class="password-wrap">
+            <input name="password" type="password" autocomplete="current-password" placeholder="请输入密码" required>
+            <button type="button" id="togglePassword" aria-label="显示密码">显示</button>
+          </div>
+        </label>
+        <label class="field">
+          <span>后端地址</span>
+          <input name="backend" type="url" placeholder="http://localhost:8080/emp-mis" required>
+        </label>
+        <p class="form-error" id="loginError" role="alert" hidden></p>
+        <button class="btn btn-primary btn-block" id="loginBtn" type="submit">登录</button>
+      </form>
+      <p class="footnote">账号与密码由后端环境变量 EMP_LOGIN_USERNAME、EMP_LOGIN_PASSWORD 配置。部署在 Tomcat 10.x 时，需先用 Jakarta EE 迁移工具转换 WAR 包。</p>
+    </section>
+  </div>
 </div>
-</section>
-</main>
-<dialog id="editor" aria-labelledby="editor-title">
-<form id="employee">
-<h2 id="editor-title"></h2>
-<div class="fields">
-<label>姓名<input name="empName" maxlength="50" required></label>
-<label>性别<input name="gender" maxlength="10" required></label>
-<label>部门编号<input name="deptId" type="number" min="1" step="1" required></label>
-<label>岗位<input name="post" maxlength="50" required></label>
-<label>薪资<input name="salary" type="number" min="0" max="99999999.99" step=".01" required></label>
-<label>入职日期<input name="hireDate" type="date" required></label>
-<label>状态<select name="status"><option value="1">在职</option><option value="0">离职</option></select></label>
+
+<!-- 主界面 -->
+<div class="app" id="appView" hidden>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-row">
+        <span class="brand-mark">E</span>
+        <div class="brand-text">
+          <strong>EMP</strong>
+          <small>员工管理系统</small>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="conn" id="connState"><i></i>已连接</span>
+        <span class="user-chip" id="userChip">管理员</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="page-head">
+      <div>
+        <h1>员工档案</h1>
+        <p id="summaryText">正在加载员工数据…</p>
+      </div>
+      <div class="head-actions">
+        <button class="btn" id="refreshBtn" type="button">刷新</button>
+        <button class="btn btn-primary" id="addBtn" type="button">新增员工</button>
+      </div>
+    </section>
+
+    <section class="card filter-card">
+      <form id="filterForm" class="filters" novalidate>
+        <label class="field">
+          <span>姓名</span>
+          <input name="name" placeholder="输入姓名关键字">
+        </label>
+        <label class="field">
+          <span>性别</span>
+          <select name="gender">
+            <option value="">全部</option>
+            <option value="男">男</option>
+            <option value="女">女</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>部门编号</span>
+          <input name="deptId" type="number" min="1" step="1" placeholder="例如 1">
+        </label>
+        <div class="filter-actions">
+          <button class="btn" id="resetBtn" type="button">重置</button>
+          <button class="btn btn-primary" type="submit">查询</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card table-card" id="tableCard">
+      <div class="table-toolbar">
+        <div class="batch">
+          <span class="batch-info" id="selectedInfo">未选择员工</span>
+          <button class="btn btn-danger-ghost btn-sm" id="batchDeleteBtn" type="button" disabled>批量删除</button>
+        </div>
+        <label class="pager-size">
+          每页
+          <select id="sizeSelect">
+            <option value="5">5</option>
+            <option value="10" selected>10</option>
+            <option value="20">20</option>
+            <option value="50">50</option>
+          </select>
+          条
+        </label>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="check-col"><input type="checkbox" id="selectAll" aria-label="选择本页全部员工"></th>
+              <th>编号</th>
+              <th>姓名</th>
+              <th>性别</th>
+              <th>部门编号</th>
+              <th>岗位</th>
+              <th class="num">薪资</th>
+              <th>入职日期</th>
+              <th>状态</th>
+              <th class="actions-col">操作</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+        <div class="loading-state" id="loadingState" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          正在加载…
+        </div>
+      </div>
+
+      <div class="pager" id="pager"></div>
+    </section>
+  </main>
 </div>
-<div id="editor-notice" class="notice" role="status"></div>
-<div class="actions"><button type="button" id="cancel">取消</button><button id="save" class="primary">保存</button></div>
-</form>
+
+<!-- 新增 / 编辑 -->
+<dialog id="editorDialog" aria-labelledby="editorTitle">
+  <form id="editorForm" novalidate>
+    <div class="dialog-head">
+      <h2 id="editorTitle">新增员工</h2>
+      <button class="icon-btn" id="closeEditor" type="button" aria-label="关闭">×</button>
+    </div>
+    <div class="dialog-body">
+      <div class="form-grid">
+        <label class="field">
+          <span>姓名 <em>*</em></span>
+          <input name="empName" maxlength="50" placeholder="例如：林晨" required>
+        </label>
+        <label class="field">
+          <span>性别 <em>*</em></span>
+          <select name="gender" required>
+            <option value="">请选择</option>
+            <option value="男">男</option>
+            <option value="女">女</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>部门编号 <em>*</em></span>
+          <input name="deptId" type="number" min="1" step="1" placeholder="例如：1" required>
+        </label>
+        <label class="field">
+          <span>岗位 <em>*</em></span>
+          <input name="post" maxlength="50" placeholder="例如：Java 开发工程师" required>
+        </label>
+        <label class="field">
+          <span>薪资（元） <em>*</em></span>
+          <input name="salary" type="number" min="0" max="99999999.99" step="0.01" placeholder="例如：12800.00" required>
+        </label>
+        <label class="field">
+          <span>入职日期 <em>*</em></span>
+          <input name="hireDate" type="date" required>
+        </label>
+        <label class="field">
+          <span>状态</span>
+          <select name="status">
+            <option value="1">在职</option>
+            <option value="0">离职</option>
+          </select>
+        </label>
+      </div>
+      <p class="form-error" id="editorError" role="alert" hidden></p>
+    </div>
+    <div class="dialog-foot">
+      <button class="btn" id="cancelEditor" type="button">取消</button>
+      <button class="btn btn-primary" id="saveBtn" type="submit">保存</button>
+    </div>
+  </form>
 </dialog>
+
+<!-- 删除确认 -->
+<dialog id="confirmDialog" class="dialog-sm" aria-labelledby="confirmTitle">
+  <form method="dialog">
+    <div class="dialog-body">
+      <h2 id="confirmTitle">删除确认</h2>
+      <p id="confirmMessage"></p>
+    </div>
+    <div class="dialog-foot">
+      <button class="btn" value="cancel">取消</button>
+      <button class="btn btn-danger" id="confirmOk" value="ok">确认删除</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toastHost" aria-live="polite" aria-atomic="false"></div>
+
 <script>
 'use strict';
-const el = (id) => document.getElementById(id);
-const loginForm = el('login-form');
-const filters = el('filters');
-const editor = el('editor');
-const employee = el('employee');
-const backendInput = loginForm.elements.backend;
-const selection = new Set();
-const currency = new Intl.NumberFormat('zh-CN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-let backend = new URL('..', location.href).href.replace(/\/+$/, '');
-let page = 1;
-let pages = 1;
-let list = [];
-let criteria = {};
-let editingId = null;
-let loading = false;
-let saving = false;
 
-function message(id, text = '', success = false) {
-  el(id).textContent = text;
-  el(id).classList.toggle('success', success);
-}
-
-function showLogin(text = '') {
-  editor.close();
-  el('dashboard').hidden = true;
-  el('login').hidden = false;
-  backendInput.value = backend;
-  message('login-notice', text);
-}
-
-async function api(path, method = 'GET', data) {
-  let response;
-  try {
-    response = await fetch(backend + path, {
-      method, credentials: 'include',
-      headers: data === undefined ? {} : {'Content-Type': 'application/json'},
-      body: data === undefined ? undefined : JSON.stringify(data)
-    });
-  } catch {
-    throw new Error('无法连接后端，请检查地址、服务状态与跨域配置。');
-  }
-  const result = await response.json().catch(() => null);
-  if (response.status === 401 && path !== '/login') showLogin('请登录后继续操作。');
-  if (!response.ok || result?.code !== 200) {
-    throw new Error(result?.message || '接口响应异常（HTTP ' + response.status + '）');
-  }
-  return result.data;
-}
-
-loginForm.addEventListener('submit', async (event) => {
-  event.preventDefault();
-  const button = loginForm.querySelector('button');
-  button.disabled = true;
-  message('login-notice');
-  try {
-    const url = new URL(backendInput.value.trim());
-    if (!['http:', 'https:'].includes(url.protocol) || url.search || url.hash || url.username || url.password) {
-      throw new Error('请输入 HTTP 或 HTTPS 后端根地址。');
-    }
-    backend = url.href.replace(/\/+$/, '');
-    await api('/login', 'POST', {
-      username: loginForm.elements.username.value,
-      password: loginForm.elements.password.value
-    });
-    loginForm.elements.password.value = '';
-    el('login').hidden = true;
-    el('dashboard').hidden = false;
-    await refresh(1);
-  } catch (error) {
-    message('login-notice', error.message);
-  } finally {
-    button.disabled = false;
-  }
-});
-
-function syncSelection() {
-  el('all').disabled = loading || list.length === 0;
-  el('all').checked = list.length > 0 && selection.size === list.length;
-  el('all').indeterminate = selection.size > 0 && !el('all').checked;
-  el('batch').disabled = loading || selection.size === 0;
-  el('selected').textContent = selection.size ? '已选 ' + selection.size + ' 条' : '';
-}
-
-function render(total) {
-  const body = el('rows');
-  body.replaceChildren();
-  if (list.length === 0) {
-    const cell = body.insertRow().insertCell();
-    cell.colSpan = 10;
-    cell.className = 'empty';
-    cell.textContent = '没有符合条件的员工';
-  }
-  for (const item of list) {
-    const row = body.insertRow();
-    const check = document.createElement('input');
-    check.type = 'checkbox';
-    check.setAttribute('aria-label', '选择员工 ' + item.empName);
-    check.checked = selection.has(item.empId);
-    check.onchange = () => {
-      if (check.checked) selection.add(item.empId);
-      else selection.delete(item.empId);
-      syncSelection();
-    };
-    row.insertCell().append(check);
-    for (const value of [item.empId, item.empName, item.gender, item.deptId, item.post,
-      currency.format(item.salary), item.hireDate]) {
-      row.insertCell().textContent = value ?? '—';
-    }
-    const status = document.createElement('span');
-    status.className = item.status === 1 ? 'badge' : 'badge inactive';
-    status.textContent = item.status === 1 ? '在职' : '离职';
-    row.insertCell().append(status);
-    const actions = row.insertCell();
-    for (const [title, action] of [['编辑', () => openEditor(item.empId)],
-      ['删除', () => remove([item.empId], item.empName)]]) {
-      const button = document.createElement('button');
-      button.textContent = title;
-      if (title === '删除') button.className = 'danger';
-      button.onclick = action;
-      actions.append(button, ' ');
-    }
-  }
-  el('summary').textContent = '共 ' + total + ' 条 · 第 ' + page + ' / ' + pages + ' 页';
-  syncSelection();
-}
-
-function setLoading(value) {
-  loading = value;
-  for (const control of [...filters.elements, el('size'), el('add')]) control.disabled = value;
-  el('rows').inert = value;
-  el('prev').disabled = value || page <= 1;
-  el('next').disabled = value || page >= pages;
-  syncSelection();
-}
-
-async function refresh(target, feedback = '') {
-  setLoading(true);
-  message('notice', '正在加载…', true);
-  try {
-    const size = el('size').value;
-    const query = new URLSearchParams({...criteria, page: target, size});
-    let result = await api('/emps?' + query);
-    pages = Math.max(1, Math.ceil(result.total / Number(size)));
-    if (target > pages) {
-      target = pages;
-      query.set('page', target);
-      result = await api('/emps?' + query);
-    }
-    page = target;
-    list = result.records;
-    selection.clear();
-    render(result.total);
-    message('notice', feedback, true);
-  } catch (error) {
-    message('notice', feedback ? feedback + '。列表刷新失败：' + error.message : error.message);
-  } finally {
-    setLoading(false);
-  }
-}
-
-filters.onsubmit = (event) => {
-  event.preventDefault();
-  criteria = {};
-  for (const [key, value] of new FormData(filters)) {
-    if (value.trim()) criteria[key] = value.trim();
-  }
-  refresh(1);
-};
-el('reset').onclick = () => {
-  filters.reset();
-  criteria = {};
-  refresh(1);
-};
-el('size').onchange = () => refresh(1);
-el('prev').onclick = () => refresh(page - 1);
-el('next').onclick = () => refresh(page + 1);
-el('all').onchange = () => {
-  selection.clear();
-  if (el('all').checked) list.forEach((item) => selection.add(item.empId));
-  el('rows').querySelectorAll('input[type=checkbox]').forEach((check) => {
-    check.checked = el('all').checked;
+(function () {
+  var STORAGE_BACKEND = 'empmis.backend';
+  var STORAGE_USER = 'empmis.user';
+  var AVATAR_COLORS = ['#0f766e', '#2563eb', '#7c3aed', '#c2410c', '#0891b2', '#4d7c0f'];
+  var currencyFormatter = new Intl.NumberFormat('zh-CN', {
+    style: 'currency',
+    currency: 'CNY'
   });
-  syncSelection();
-};
 
-async function openEditor(id = null) {
-  setLoading(true);
-  try {
-    const data = id === null ? {} : await api('/emps/' + id);
-    editingId = id;
-    employee.reset();
-    for (const name of ['empName', 'gender', 'deptId', 'post', 'salary', 'hireDate', 'status']) {
-      if (data[name] != null) employee.elements[name].value = data[name];
+  var els = {
+    loginView: document.getElementById('loginView'),
+    appView: document.getElementById('appView'),
+    loginForm: document.getElementById('loginForm'),
+    loginError: document.getElementById('loginError'),
+    loginBtn: document.getElementById('loginBtn'),
+    togglePassword: document.getElementById('togglePassword'),
+    userChip: document.getElementById('userChip'),
+    connState: document.getElementById('connState'),
+    summaryText: document.getElementById('summaryText'),
+    refreshBtn: document.getElementById('refreshBtn'),
+    addBtn: document.getElementById('addBtn'),
+    filterForm: document.getElementById('filterForm'),
+    resetBtn: document.getElementById('resetBtn'),
+    tableCard: document.getElementById('tableCard'),
+    tableBody: document.getElementById('tableBody'),
+    loadingState: document.getElementById('loadingState'),
+    selectAll: document.getElementById('selectAll'),
+    selectedInfo: document.getElementById('selectedInfo'),
+    batchDeleteBtn: document.getElementById('batchDeleteBtn'),
+    sizeSelect: document.getElementById('sizeSelect'),
+    pager: document.getElementById('pager'),
+    editorDialog: document.getElementById('editorDialog'),
+    editorForm: document.getElementById('editorForm'),
+    editorTitle: document.getElementById('editorTitle'),
+    editorError: document.getElementById('editorError'),
+    closeEditor: document.getElementById('closeEditor'),
+    cancelEditor: document.getElementById('cancelEditor'),
+    saveBtn: document.getElementById('saveBtn'),
+    confirmDialog: document.getElementById('confirmDialog'),
+    confirmTitle: document.getElementById('confirmTitle'),
+    confirmMessage: document.getElementById('confirmMessage'),
+    confirmOk: document.getElementById('confirmOk'),
+    toastHost: document.getElementById('toastHost')
+  };
+
+  var state = {
+    backend: '',
+    user: '',
+    page: 1,
+    size: 10,
+    total: 0,
+    pages: 1,
+    records: [],
+    filters: { name: '', gender: '', deptId: '' },
+    selected: new Set(),
+    loading: false,
+    saving: false,
+    editingId: null
+  };
+
+  var loadToken = 0;
+
+  function ApiError(message, status) {
+    this.name = 'ApiError';
+    this.message = message;
+    this.status = status || 0;
+  }
+  ApiError.prototype = Object.create(Error.prototype);
+  ApiError.prototype.constructor = ApiError;
+
+  function deriveBackend() {
+    if (location.protocol === 'http:' || location.protocol === 'https:') {
+      var segments = location.pathname.split('/').filter(Boolean);
+      if (segments.length && segments[segments.length - 1].indexOf('.') !== -1) {
+        segments.pop();
+      }
+      return location.origin + (segments.length ? '/' + segments[0] : '');
     }
-    el('editor-title').textContent = id === null ? '新增员工' : '编辑员工';
-    message('editor-notice');
-    editor.showModal();
-  } catch (error) {
-    message('notice', error.message);
-  } finally {
-    setLoading(false);
+    return 'http://localhost:8080/emp-mis';
   }
-}
-el('add').onclick = () => openEditor();
-el('cancel').onclick = () => editor.close();
-editor.addEventListener('cancel', (event) => {
-  if (saving) event.preventDefault();
-});
-employee.onsubmit = async (event) => {
-  event.preventDefault();
-  const data = Object.fromEntries(new FormData(employee));
-  for (const key of ['empName', 'gender', 'post']) data[key] = data[key].trim();
-  if (!data.empName || !data.gender || !data.post) {
-    message('editor-notice', '请填写姓名、性别和岗位。');
-    return;
-  }
-  for (const key of ['deptId', 'salary', 'status']) data[key] = Number(data[key]);
-  const creating = editingId === null;
-  if (!creating) data.empId = editingId;
-  saving = true;
-  el('save').disabled = true;
-  el('cancel').disabled = true;
-  message('editor-notice');
-  try {
-    await api('/emps', creating ? 'POST' : 'PUT', data);
-    editor.close();
-    await refresh(creating ? 1 : page, creating ? '员工已新增' : '员工信息已更新');
-  } catch (error) {
-    message('editor-notice', error.message);
-  } finally {
-    saving = false;
-    el('save').disabled = false;
-    el('cancel').disabled = false;
-  }
-};
 
-async function remove(ids, name) {
-  const label = name ? '员工「' + name + '」' : '选中的 ' + ids.length + ' 名员工';
-  if (!window.confirm('删除' + label + '？')) return;
-  setLoading(true);
-  try {
-    await (name ? api('/emps/' + ids[0], 'DELETE') : api('/emps', 'DELETE', ids));
-    await refresh(page, '删除成功');
-  } catch (error) {
-    message('notice', error.message);
-  } finally {
-    setLoading(false);
+  function normalizeBackend(raw) {
+    var value = String(raw == null ? '' : raw).trim();
+    if (!value) {
+      throw new Error('请填写后端地址。');
+    }
+    var url;
+    try {
+      url = new URL(value);
+    } catch (error) {
+      throw new Error('后端地址格式不正确。');
+    }
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+      throw new Error('后端地址必须以 http:// 或 https:// 开头。');
+    }
+    if (url.search || url.hash || url.username || url.password) {
+      throw new Error('后端地址不能包含查询参数、锚点或账号信息。');
+    }
+    return url.href.replace(/\/+$/, '');
   }
-}
-el('batch').onclick = () => remove([...selection]);
 
-showLogin();
+  function setInlineError(node, message) {
+    if (!message) {
+      node.hidden = true;
+      node.textContent = '';
+      return;
+    }
+    node.hidden = false;
+    node.textContent = message;
+  }
+
+  function toast(message, type) {
+    var node = document.createElement('div');
+    node.className = 'toast toast-' + (type || 'info');
+    node.setAttribute('role', 'status');
+    node.textContent = message;
+    els.toastHost.appendChild(node);
+    requestAnimationFrame(function () {
+      node.classList.add('show');
+    });
+    window.setTimeout(function () {
+      node.classList.remove('show');
+      window.setTimeout(function () {
+        node.remove();
+      }, 320);
+    }, 3200);
+  }
+
+  async function api(path, options) {
+    var opts = options || {};
+    var response;
+    try {
+      response = await fetch(state.backend + path, {
+        method: opts.method || 'GET',
+        credentials: 'include',
+        headers: opts.body === undefined ? undefined : { 'Content-Type': 'application/json' },
+        body: opts.body === undefined ? undefined : JSON.stringify(opts.body)
+      });
+    } catch (error) {
+      throw new ApiError('无法连接后端，请确认服务已启动且地址正确。', 0);
+    }
+
+    var text = await response.text();
+    var payload = null;
+    if (text) {
+      try {
+        payload = JSON.parse(text);
+      } catch (error) {
+        payload = null;
+      }
+    }
+
+    if (response.status === 401 && path.indexOf('/login') !== 0) {
+      showLogin('登录状态已失效，请重新登录。');
+      throw new ApiError((payload && payload.message) || '请先登录', 401);
+    }
+
+    if (!response.ok || (payload && typeof payload.code === 'number' && payload.code !== 200)) {
+      throw new ApiError(
+        (payload && payload.message) || '请求失败（HTTP ' + response.status + '）',
+        response.status
+      );
+    }
+
+    return payload ? payload.data : null;
+  }
+
+  function showLogin(message) {
+    els.editorDialog.close();
+    els.confirmDialog.close();
+    els.appView.hidden = true;
+    els.loginView.hidden = false;
+    els.loginForm.elements.backend.value = state.backend || deriveBackend();
+    els.loginForm.elements.username.value = state.user || '';
+    els.loginForm.elements.password.value = '';
+    setInlineError(els.loginError, message || '');
+    window.setTimeout(function () {
+      els.loginForm.elements.username.focus();
+    }, 30);
+  }
+
+  function showApp() {
+    els.loginView.hidden = true;
+    els.appView.hidden = false;
+    els.userChip.textContent = state.user || '管理员';
+    els.connState.title = state.backend;
+  }
+
+  function formatSalary(value) {
+    var number = Number(value);
+    return Number.isFinite(number) ? currencyFormatter.format(number) : '—';
+  }
+
+  function avatarColor(id) {
+    var number = Math.abs(Number(id) || 0);
+    return AVATAR_COLORS[number % AVATAR_COLORS.length];
+  }
+
+  function appendTextCell(row, text, className) {
+    var cell = document.createElement('td');
+    if (className) {
+      cell.className = className;
+    }
+    cell.textContent = text == null || text === '' ? '—' : text;
+    row.appendChild(cell);
+    return cell;
+  }
+
+  function renderRow(record) {
+    var row = document.createElement('tr');
+
+    var checkCell = document.createElement('td');
+    checkCell.className = 'check-col';
+    var checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = state.selected.has(record.empId);
+    checkbox.setAttribute('aria-label', '选择员工 ' + record.empName);
+    checkbox.addEventListener('change', function () {
+      if (checkbox.checked) {
+        state.selected.add(record.empId);
+      } else {
+        state.selected.delete(record.empId);
+      }
+      syncSelection();
+    });
+    checkCell.appendChild(checkbox);
+    row.appendChild(checkCell);
+
+    appendTextCell(row, record.empId);
+
+    var personCell = document.createElement('td');
+    var person = document.createElement('div');
+    person.className = 'person';
+    var avatar = document.createElement('span');
+    avatar.className = 'avatar';
+    avatar.style.background = avatarColor(record.empId);
+    avatar.textContent = String(record.empName || '?').trim().charAt(0) || '?';
+    var name = document.createElement('span');
+    name.className = 'person-name';
+    name.textContent = record.empName || '—';
+    person.appendChild(avatar);
+    person.appendChild(name);
+    personCell.appendChild(person);
+    row.appendChild(personCell);
+
+    appendTextCell(row, record.gender);
+    appendTextCell(row, record.deptId);
+    appendTextCell(row, record.post);
+    appendTextCell(row, formatSalary(record.salary), 'num');
+    appendTextCell(row, record.hireDate);
+
+    var statusCell = document.createElement('td');
+    var badge = document.createElement('span');
+    badge.className = 'badge' + (record.status === 1 ? '' : ' off');
+    badge.textContent = record.status === 1 ? '在职' : '离职';
+    statusCell.appendChild(badge);
+    row.appendChild(statusCell);
+
+    var actionCell = document.createElement('td');
+    actionCell.className = 'actions-col';
+    var actions = document.createElement('div');
+    actions.className = 'row-actions';
+
+    var editButton = document.createElement('button');
+    editButton.type = 'button';
+    editButton.className = 'link-btn';
+    editButton.textContent = '编辑';
+    editButton.addEventListener('click', function () {
+      openEditor(record.empId);
+    });
+
+    var deleteButton = document.createElement('button');
+    deleteButton.type = 'button';
+    deleteButton.className = 'link-btn danger';
+    deleteButton.textContent = '删除';
+    deleteButton.addEventListener('click', function () {
+      removeEmployees([record.empId], record.empName);
+    });
+
+    actions.appendChild(editButton);
+    actions.appendChild(deleteButton);
+    actionCell.appendChild(actions);
+    row.appendChild(actionCell);
+
+    return row;
+  }
+
+  function renderSummary() {
+    var parts = [];
+    if (state.filters.name) {
+      parts.push('姓名含「' + state.filters.name + '」');
+    }
+    if (state.filters.gender) {
+      parts.push('性别为「' + state.filters.gender + '」');
+    }
+    if (state.filters.deptId) {
+      parts.push('部门编号为 ' + state.filters.deptId);
+    }
+    els.summaryText.textContent = parts.length
+      ? '筛选条件：' + parts.join('、') + '，共 ' + state.total + ' 位员工'
+      : '共 ' + state.total + ' 位员工';
+  }
+
+  function renderPager() {
+    els.pager.replaceChildren();
+    var info = document.createElement('span');
+    info.className = 'pager-info';
+    info.textContent = '第 ' + state.page + ' / ' + state.pages + ' 页';
+
+    if (state.pages <= 1) {
+      els.pager.appendChild(info);
+      return;
+    }
+
+    var nav = document.createElement('div');
+    nav.className = 'pager-nav';
+
+    function makeButton(label, target, options) {
+      var opts = options || {};
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'page-btn' + (opts.active ? ' is-active' : '');
+      button.textContent = label;
+      button.disabled = Boolean(opts.disabled);
+      if (opts.active) {
+        button.setAttribute('aria-current', 'page');
+      }
+      if (!button.disabled && !opts.active) {
+        button.addEventListener('click', function () {
+          loadPage(target);
+        });
+      }
+      return button;
+    }
+
+    nav.appendChild(makeButton('上一页', state.page - 1, { disabled: state.page <= 1 }));
+
+    var candidates = [1, state.pages];
+    for (var offset = -2; offset <= 2; offset += 1) {
+      candidates.push(state.page + offset);
+    }
+    candidates = candidates
+      .filter(function (page) { return page >= 1 && page <= state.pages; })
+      .filter(function (page, index, list) { return list.indexOf(page) === index; })
+      .sort(function (a, b) { return a - b; });
+
+    var previous = 0;
+    candidates.forEach(function (page) {
+      if (previous && page - previous > 1) {
+        var gap = document.createElement('span');
+        gap.className = 'pager-gap';
+        gap.textContent = '…';
+        nav.appendChild(gap);
+      }
+      nav.appendChild(makeButton(String(page), page, { active: page === state.page }));
+      previous = page;
+    });
+
+    nav.appendChild(makeButton('下一页', state.page + 1, { disabled: state.page >= state.pages }));
+    els.pager.appendChild(nav);
+    els.pager.appendChild(info);
+  }
+
+  function syncSelection() {
+    var boxes = els.tableBody.querySelectorAll('input[type="checkbox"]');
+    for (var i = 0; i < boxes.length; i += 1) {
+      var record = state.records[i];
+      if (record) {
+        boxes[i].checked = state.selected.has(record.empId);
+      }
+    }
+    var count = state.selected.size;
+    els.selectedInfo.textContent = count ? '已选择 ' + count + ' 名员工' : '未选择员工';
+    els.batchDeleteBtn.disabled = state.loading || count === 0;
+    els.selectAll.disabled = state.loading || state.records.length === 0;
+    els.selectAll.checked = state.records.length > 0 && count === state.records.length;
+    els.selectAll.indeterminate = count > 0 && count < state.records.length;
+  }
+
+  function render() {
+    els.tableBody.replaceChildren();
+
+    if (state.records.length === 0) {
+      var emptyRow = document.createElement('tr');
+      var emptyCell = document.createElement('td');
+      emptyCell.colSpan = 10;
+      emptyCell.className = 'empty-cell';
+      var emptyTitle = document.createElement('strong');
+      emptyTitle.textContent = '没有符合条件的员工';
+      var emptyHint = document.createElement('span');
+      emptyHint.textContent = '调整筛选条件后重试，或点击右上角「新增员工」。';
+      emptyCell.appendChild(emptyTitle);
+      emptyCell.appendChild(emptyHint);
+      emptyRow.appendChild(emptyCell);
+      els.tableBody.appendChild(emptyRow);
+    } else {
+      var fragment = document.createDocumentFragment();
+      state.records.forEach(function (record) {
+        fragment.appendChild(renderRow(record));
+      });
+      els.tableBody.appendChild(fragment);
+    }
+
+    renderSummary();
+    renderPager();
+    syncSelection();
+  }
+
+  function setLoading(value) {
+    state.loading = value;
+    els.loadingState.hidden = !value;
+    els.tableCard.setAttribute('aria-busy', value ? 'true' : 'false');
+    els.refreshBtn.disabled = value;
+    els.sizeSelect.disabled = value;
+    syncSelection();
+  }
+
+  async function fetchPage(target, size) {
+    var params = new URLSearchParams();
+    params.set('page', String(target));
+    params.set('size', String(size));
+    if (state.filters.name) {
+      params.set('name', state.filters.name);
+    }
+    if (state.filters.gender) {
+      params.set('gender', state.filters.gender);
+    }
+    if (state.filters.deptId) {
+      params.set('deptId', state.filters.deptId);
+    }
+    return api('/emps?' + params.toString());
+  }
+
+  async function loadPage(target) {
+    var token = ++loadToken;
+    setLoading(true);
+    try {
+      var requested = Math.max(1, Number(target) || 1);
+      var data = await fetchPage(requested, state.size);
+      if (token !== loadToken) {
+        return;
+      }
+      var total = Number(data && data.total) || 0;
+      var totalPages = Math.max(1, Math.ceil(total / state.size));
+      if (requested > totalPages) {
+        requested = totalPages;
+        data = await fetchPage(requested, state.size);
+        if (token !== loadToken) {
+          return;
+        }
+        total = Number(data && data.total) || 0;
+        totalPages = Math.max(1, Math.ceil(total / state.size));
+      }
+      state.total = total;
+      state.pages = totalPages;
+      state.page = Math.min(Math.max(1, requested), totalPages);
+      state.records = Array.isArray(data && data.records) ? data.records : [];
+      state.selected.clear();
+      render();
+    } catch (error) {
+      if (token !== loadToken) {
+        return;
+      }
+      if (error.status !== 401) {
+        state.records = [];
+        state.total = 0;
+        state.pages = 1;
+        state.selected.clear();
+        render();
+        toast(error.message, 'error');
+      }
+    } finally {
+      if (token === loadToken) {
+        setLoading(false);
+      }
+    }
+  }
+
+  function openEditor(id) {
+    var editing = id !== null && id !== undefined;
+    state.editingId = editing ? id : null;
+    els.editorForm.reset();
+    setInlineError(els.editorError, '');
+    els.editorTitle.textContent = editing ? '编辑员工' : '新增员工';
+
+    if (!editing) {
+      els.editorForm.elements.status.value = '1';
+      els.editorForm.elements.hireDate.value = new Date().toISOString().slice(0, 10);
+      els.editorDialog.showModal();
+      els.editorForm.elements.empName.focus();
+      return;
+    }
+
+    setEditorBusy(true);
+    api('/emps/' + id)
+      .then(function (record) {
+        ['empName', 'gender', 'deptId', 'post', 'salary', 'hireDate', 'status'].forEach(function (key) {
+          if (record && record[key] !== null && record[key] !== undefined) {
+            els.editorForm.elements[key].value = record[key];
+          }
+        });
+        els.editorDialog.showModal();
+        els.editorForm.elements.empName.focus();
+      })
+      .catch(function (error) {
+        if (error.status !== 401) {
+          toast(error.message, 'error');
+        }
+      })
+      .finally(function () {
+        setEditorBusy(false);
+      });
+  }
+
+  function setEditorBusy(value) {
+    state.saving = value;
+    els.saveBtn.disabled = value;
+    els.cancelEditor.disabled = value;
+    els.closeEditor.disabled = value;
+    els.saveBtn.textContent = value ? '保存中…' : '保存';
+  }
+
+  function askConfirm(title, message) {
+    els.confirmTitle.textContent = title;
+    els.confirmMessage.textContent = message;
+    els.confirmDialog.returnValue = '';
+    els.confirmDialog.showModal();
+    return new Promise(function (resolve) {
+      els.confirmDialog.addEventListener('close', function onClose() {
+        els.confirmDialog.removeEventListener('close', onClose);
+        resolve(els.confirmDialog.returnValue === 'ok');
+      });
+    });
+  }
+
+  async function removeEmployees(ids, name) {
+    var label = name ? '员工「' + name + '」' : '选中的 ' + ids.length + ' 名员工';
+    var confirmed = await askConfirm('删除确认', '确定要删除' + label + '吗？此操作不可撤销。');
+    if (!confirmed) {
+      return;
+    }
+    try {
+      if (name) {
+        await api('/emps/' + ids[0], { method: 'DELETE' });
+      } else {
+        await api('/emps', { method: 'DELETE', body: ids });
+      }
+      toast('删除成功。', 'success');
+      await loadPage(state.page);
+    } catch (error) {
+      if (error.status !== 401) {
+        toast(error.message, 'error');
+      }
+    }
+  }
+
+  /* ---------- 事件绑定 ---------- */
+
+  els.togglePassword.addEventListener('click', function () {
+    var input = els.loginForm.elements.password;
+    var revealing = input.type === 'password';
+    input.type = revealing ? 'text' : 'password';
+    els.togglePassword.textContent = revealing ? '隐藏' : '显示';
+    els.togglePassword.setAttribute('aria-label', revealing ? '隐藏密码' : '显示密码');
+  });
+
+  els.loginForm.addEventListener('submit', async function (event) {
+    event.preventDefault();
+    if (els.loginBtn.disabled) {
+      return;
+    }
+    setInlineError(els.loginError, '');
+
+    var data = new FormData(els.loginForm);
+    var username = String(data.get('username') || '').trim();
+    var password = String(data.get('password') || '');
+    if (!username) {
+      setInlineError(els.loginError, '请输入账号。');
+      return;
+    }
+    if (!password) {
+      setInlineError(els.loginError, '请输入密码。');
+      return;
+    }
+
+    var backend;
+    try {
+      backend = normalizeBackend(data.get('backend'));
+    } catch (error) {
+      setInlineError(els.loginError, error.message);
+      return;
+    }
+
+    els.loginBtn.disabled = true;
+    els.loginBtn.textContent = '登录中…';
+    state.backend = backend;
+    try {
+      await api('/login', { method: 'POST', body: { username: username, password: password } });
+      state.user = username;
+      localStorage.setItem(STORAGE_BACKEND, backend);
+      localStorage.setItem(STORAGE_USER, username);
+      els.loginForm.elements.password.value = '';
+      showApp();
+      toast('登录成功，欢迎回来。', 'success');
+      await loadPage(1);
+    } catch (error) {
+      setInlineError(els.loginError, error.message);
+    } finally {
+      els.loginBtn.disabled = false;
+      els.loginBtn.textContent = '登录';
+    }
+  });
+
+  els.filterForm.addEventListener('submit', function (event) {
+    event.preventDefault();
+    var data = new FormData(els.filterForm);
+    var deptId = String(data.get('deptId') || '').trim();
+    if (deptId && (!/^\d+$/.test(deptId) || Number(deptId) < 1)) {
+      toast('部门编号需为正整数。', 'error');
+      return;
+    }
+    state.filters = {
+      name: String(data.get('name') || '').trim(),
+      gender: String(data.get('gender') || ''),
+      deptId: deptId
+    };
+    loadPage(1);
+  });
+
+  els.resetBtn.addEventListener('click', function () {
+    els.filterForm.reset();
+    state.filters = { name: '', gender: '', deptId: '' };
+    loadPage(1);
+  });
+
+  els.sizeSelect.addEventListener('change', function () {
+    state.size = Number(els.sizeSelect.value) || 10;
+    loadPage(1);
+  });
+
+  els.refreshBtn.addEventListener('click', function () {
+    loadPage(state.page);
+  });
+
+  els.addBtn.addEventListener('click', function () {
+    openEditor(null);
+  });
+
+  els.selectAll.addEventListener('change', function () {
+    state.selected.clear();
+    if (els.selectAll.checked) {
+      state.records.forEach(function (record) {
+        state.selected.add(record.empId);
+      });
+    }
+    syncSelection();
+  });
+
+  els.batchDeleteBtn.addEventListener('click', function () {
+    if (state.selected.size === 0) {
+      return;
+    }
+    removeEmployees(Array.from(state.selected), null);
+  });
+
+  els.closeEditor.addEventListener('click', function () {
+    if (!state.saving) {
+      els.editorDialog.close();
+    }
+  });
+
+  els.cancelEditor.addEventListener('click', function () {
+    if (!state.saving) {
+      els.editorDialog.close();
+    }
+  });
+
+  els.editorDialog.addEventListener('cancel', function (event) {
+    if (state.saving) {
+      event.preventDefault();
+    }
+  });
+
+  els.editorForm.addEventListener('submit', async function (event) {
+    event.preventDefault();
+    if (state.saving) {
+      return;
+    }
+    setInlineError(els.editorError, '');
+
+    var fields = els.editorForm.elements;
+    var empName = fields.empName.value.trim();
+    var gender = fields.gender.value;
+    var post = fields.post.value.trim();
+    var deptId = Number(fields.deptId.value);
+    var salary = fields.salary.value;
+    var hireDate = fields.hireDate.value;
+    var status = Number(fields.status.value);
+
+    if (!empName) {
+      setInlineError(els.editorError, '请填写员工姓名。');
+      return;
+    }
+    if (!gender) {
+      setInlineError(els.editorError, '请选择性别。');
+      return;
+    }
+    if (!Number.isInteger(deptId) || deptId < 1) {
+      setInlineError(els.editorError, '部门编号需为正整数。');
+      return;
+    }
+    if (!post) {
+      setInlineError(els.editorError, '请填写岗位。');
+      return;
+    }
+    if (salary === '' || Number(salary) < 0) {
+      setInlineError(els.editorError, '请填写有效的薪资。');
+      return;
+    }
+    if (!hireDate) {
+      setInlineError(els.editorError, '请选择入职日期。');
+      return;
+    }
+
+    var creating = state.editingId === null;
+    var payload = {
+      empName: empName,
+      gender: gender,
+      deptId: deptId,
+      post: post,
+      salary: Number(salary),
+      hireDate: hireDate,
+      status: status
+    };
+    if (!creating) {
+      payload.empId = state.editingId;
+    }
+
+    setEditorBusy(true);
+    try {
+      await api('/emps', { method: creating ? 'POST' : 'PUT', body: payload });
+      els.editorDialog.close();
+      toast(creating ? '员工已新增。' : '员工信息已更新。', 'success');
+      await loadPage(creating ? 1 : state.page);
+    } catch (error) {
+      setInlineError(els.editorError, error.message);
+    } finally {
+      setEditorBusy(false);
+    }
+  });
+
+  /* ---------- 启动 ---------- */
+
+  async function bootstrap() {
+    state.backend = localStorage.getItem(STORAGE_BACKEND) || deriveBackend();
+    state.user = localStorage.getItem(STORAGE_USER) || '';
+    els.loginForm.elements.backend.value = state.backend;
+    els.loginForm.elements.username.value = state.user;
+
+    try {
+      await api('/emps?page=1&size=1');
+      showApp();
+      await loadPage(1);
+    } catch (error) {
+      showLogin(error.status === 401 ? '' : error.message);
+    }
+  }
+
+  bootstrap();
+}());
 </script>
+</body>
 </html>

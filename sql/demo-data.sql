@@ -1,10 +1,11 @@
--- EMP MIS 演示数据，所有人员均为虚构。
+-- EMP 员工管理系统：演示数据，所有人员均为虚构。
+-- 执行前请先执行 sql/init.sql；脚本可重复执行，不会产生重复数据。
+SET NAMES utf8mb4;
 USE emp_mis;
 START TRANSACTION;
 
-INSERT INTO dept (dept_name)
-VALUES ('研发部'), ('市场部'), ('人力资源部'), ('财务部')
-ON DUPLICATE KEY UPDATE dept_name = dept.dept_name;
+INSERT IGNORE INTO dept (dept_name)
+VALUES ('研发部'), ('市场部'), ('人力资源部'), ('财务部');
 
 INSERT INTO emp (emp_name, gender, dept_id, post, salary, hire_date, status)
 SELECT s.emp_name, s.gender, d.dept_id, s.post, s.salary, s.hire_date, s.status
