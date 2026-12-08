@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EMP 员工管理</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f4;color:#192c28;font:15px system-ui,sans-serif}header{background:#10352d;color:white;padding:20px max(24px,calc((100vw - 1192px)/2));font-weight:700;letter-spacing:.08em;white-space:nowrap}main{max-width:1240px;margin:42px auto;padding:0 24px}h1{font-size:34px;margin:0 0 12px}h2{margin:0 0 20px}p{margin:0 0 20px;color:#526762}.card,dialog{background:white;border:1px solid #dce5e1;border-radius:14px;padding:24px;box-shadow:0 8px 30px #10352d0b}#login{max-width:440px;margin:64px auto}form,label{display:grid;gap:8px}form{gap:16px}input,select,button{font:inherit;border:1px solid #aabcb5;border-radius:7px;padding:9px 12px;color:inherit;background:white;min-width:0}input[type=checkbox]{accent-color:#12644e}button{cursor:pointer;font-weight:600}button.primary{background:#12644e;border-color:#12644e;color:white}button.danger{color:#9f302b}button:disabled{opacity:.48;cursor:default}button:hover:not(:disabled){filter:brightness(.93)}.toolbar,.filters,.pager,.actions{display:flex;align-items:end;gap:10px;flex-wrap:wrap}.toolbar,.pager{justify-content:space-between}.filters{margin:20px 0}.filters input{width:160px}.table{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}td,th{padding:12px 10px;border-bottom:1px solid #e5ece9}th{background:#f3f7f5;color:#466158;font-size:13px}td button{padding:5px 8px}.badge{border-radius:20px;padding:3px 9px;background:#deefe7;color:#205840}.inactive{background:#edf0ef;color:#53625e}.pager{margin-top:16px;align-items:center}.notice{min-height:24px;color:#9f302b}.success{color:#12644e}dialog{width:min(540px,calc(100% - 24px));color:inherit}dialog::backdrop{background:#152d28a0}.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}.empty{text-align:center;padding:30px;color:#526762}[hidden]{display:none!important}@media(max-width:520px){main{margin-top:24px;padding:0 12px}.card{padding:16px}.fields{grid-template-columns:1fr}}
+</style>
+<header>EMP 员工管理系统</header>
+<main>
+<section id="login" class="card" hidden>
+<h1>登录</h1><p>使用后端配置的账号进入员工管理。</p>
+<form id="login-form">
+<label>账号<input name="username" autocomplete="username" required></label>
+<label>密码<input name="password" type="password" autocomplete="current-password" required></label>
+<label>后端地址<input name="backend" type="url" required placeholder="http://localhost:8080/emp-mis"></label>
+<div id="login-notice" class="notice" role="status"></div>
+<button class="primary">登录</button>
+</form>
+</section>
+<section id="dashboard" hidden>
+<div class="toolbar"><div><h1>员工档案</h1><p>筛选员工，维护岗位、部门及在职信息。</p></div><button class="primary" id="add">新增员工</button></div>
+<div class="card">
+<form id="filters" class="filters">
+<label>姓名<input name="name" placeholder="输入姓名关键字"></label>
+<label>性别<input name="gender" placeholder="输入完整性别值"></label>
+<label>部门编号<input name="deptId" type="number" min="1" step="1" placeholder="例如 1"></label>
+<button class="primary">查询</button><button type="button" id="reset">重置</button>
+</form>
+<div class="actions"><button class="danger" id="batch" disabled>删除选中</button><span id="selected"></span></div>
+<div id="notice" class="notice" role="status"></div>
+<div class="table"><table>
+<thead><tr><th><input id="all" type="checkbox" aria-label="选择本页全部员工"></th><th>编号</th><th>姓名</th><th>性别</th><th>部门编号</th><th>岗位</th><th>薪资</th><th>入职日期</th><th>状态</th><th>操作</th></tr></thead>
+<tbody id="rows"></tbody>
+</table></div>
+<div class="pager"><span id="summary"></span><div class="actions">
+<label>每页条数<select id="size"><option>5</option><option selected>10</option><option>20</option><option>50</option></select></label>
+<button id="prev">上一页</button><button id="next">下一页</button>
+</div></div>
+</div>
+</section>
+</main>
+<dialog id="editor" aria-labelledby="editor-title">
+<form id="employee">
+<h2 id="editor-title"></h2>
+<div class="fields">
+<label>姓名<input name="empName" maxlength="50" required></label>
+<label>性别<input name="gender" maxlength="10" required></label>
+<label>部门编号<input name="deptId" type="number" min="1" step="1" required></label>
+<label>岗位<input name="post" maxlength="50" required></label>
+<label>薪资<input name="salary" type="number" min="0" max="99999999.99" step=".01" required></label>
+<label>入职日期<input name="hireDate" type="date" required></label>
+<label>状态<select name="status"><option value="1">在职</option><option value="0">离职</option></select></label>
+</div>
+<div id="editor-notice" class="notice" role="status"></div>
+<div class="actions"><button type="button" id="cancel">取消</button><button id="save" class="primary">保存</button></div>
+</form>
+</dialog>
+<script>
+'use strict';
+const el = (id) => document.getElementById(id);
+const loginForm = el('login-form');
+const filters = el('filters');
+const editor = el('editor');
+const employee = el('employee');
+const backendInput = loginForm.elements.backend;
+const selection = new Set();
+const currency = new Intl.NumberFormat('zh-CN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+let backend = new URL('..', location.href).href.replace(/\/+$/, '');
+let page = 1;
+let pages = 1;
+let list = [];
+let criteria = {};
+let editingId = null;
+let loading = false;
+let saving = false;
+
+function message(id, text = '', success = false) {
+  el(id).textContent = text;
+  el(id).classList.toggle('success', success);
+}
+
+function showLogin(text = '') {
+  editor.close();
+  el('dashboard').hidden = true;
+  el('login').hidden = false;
+  backendInput.value = backend;
+  message('login-notice', text);
+}
+
+async function api(path, method = 'GET', data) {
+  let response;
+  try {
+    response = await fetch(backend + path, {
+      method, credentials: 'include',
+      headers: data === undefined ? {} : {'Content-Type': 'application/json'},
+      body: data === undefined ? undefined : JSON.stringify(data)
+    });
+  } catch {
+    throw new Error('无法连接后端，请检查地址、服务状态与跨域配置。');
+  }
+  const result = await response.json().catch(() => null);
+  if (response.status === 401 && path !== '/login') showLogin('请登录后继续操作。');
+  if (!response.ok || result?.code !== 200) {
+    throw new Error(result?.message || '接口响应异常（HTTP ' + response.status + '）');
+  }
+  return result.data;
+}
+
+loginForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const button = loginForm.querySelector('button');
+  button.disabled = true;
+  message('login-notice');
+  try {
+    const url = new URL(backendInput.value.trim());
+    if (!['http:', 'https:'].includes(url.protocol) || url.search || url.hash || url.username || url.password) {
+      throw new Error('请输入 HTTP 或 HTTPS 后端根地址。');
+    }
+    backend = url.href.replace(/\/+$/, '');
+    await api('/login', 'POST', {
+      username: loginForm.elements.username.value,
+      password: loginForm.elements.password.value
+    });
+    loginForm.elements.password.value = '';
+    el('login').hidden = true;
+    el('dashboard').hidden = false;
+    await refresh(1);
+  } catch (error) {
+    message('login-notice', error.message);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+function syncSelection() {
+  el('all').disabled = loading || list.length === 0;
+  el('all').checked = list.length > 0 && selection.size === list.length;
+  el('all').indeterminate = selection.size > 0 && !el('all').checked;
+  el('batch').disabled = loading || selection.size === 0;
+  el('selected').textContent = selection.size ? '已选 ' + selection.size + ' 条' : '';
+}
+
+function render(total) {
+  const body = el('rows');
+  body.replaceChildren();
+  if (list.length === 0) {
+    const cell = body.insertRow().insertCell();
+    cell.colSpan = 10;
+    cell.className = 'empty';
+    cell.textContent = '没有符合条件的员工';
+  }
+  for (const item of list) {
+    const row = body.insertRow();
+    const check = document.createElement('input');
+    check.type = 'checkbox';
+    check.setAttribute('aria-label', '选择员工 ' + item.empName);
+    check.checked = selection.has(item.empId);
+    check.onchange = () => {
+      if (check.checked) selection.add(item.empId);
+      else selection.delete(item.empId);
+      syncSelection();
+    };
+    row.insertCell().append(check);
+    for (const value of [item.empId, item.empName, item.gender, item.deptId, item.post,
+      currency.format(item.salary), item.hireDate]) {
+      row.insertCell().textContent = value ?? '—';
+    }
+    const status = document.createElement('span');
+    status.className = item.status === 1 ? 'badge' : 'badge inactive';
+    status.textContent = item.status === 1 ? '在职' : '离职';
+    row.insertCell().append(status);
+    const actions = row.insertCell();
+    for (const [title, action] of [['编辑', () => openEditor(item.empId)],
+      ['删除', () => remove([item.empId], item.empName)]]) {
+      const button = document.createElement('button');
+      button.textContent = title;
+      if (title === '删除') button.className = 'danger';
+      button.onclick = action;
+      actions.append(button, ' ');
+    }
+  }
+  el('summary').textContent = '共 ' + total + ' 条 · 第 ' + page + ' / ' + pages + ' 页';
+  syncSelection();
+}
+
+function setLoading(value) {
+  loading = value;
+  for (const control of [...filters.elements, el('size'), el('add')]) control.disabled = value;
+  el('rows').inert = value;
+  el('prev').disabled = value || page <= 1;
+  el('next').disabled = value || page >= pages;
+  syncSelection();
+}
+
+async function refresh(target, feedback = '') {
+  setLoading(true);
+  message('notice', '正在加载…', true);
+  try {
+    const size = el('size').value;
+    const query = new URLSearchParams({...criteria, page: target, size});
+    let result = await api('/emps?' + query);
+    pages = Math.max(1, Math.ceil(result.total / Number(size)));
+    if (target > pages) {
+      target = pages;
+      query.set('page', target);
+      result = await api('/emps?' + query);
+    }
+    page = target;
+    list = result.records;
+    selection.clear();
+    render(result.total);
+    message('notice', feedback, true);
+  } catch (error) {
+    message('notice', feedback ? feedback + '。列表刷新失败：' + error.message : error.message);
+  } finally {
+    setLoading(false);
+  }
+}
+
+filters.onsubmit = (event) => {
+  event.preventDefault();
+  criteria = {};
+  for (const [key, value] of new FormData(filters)) {
+    if (value.trim()) criteria[key] = value.trim();
+  }
+  refresh(1);
+};
+el('reset').onclick = () => {
+  filters.reset();
+  criteria = {};
+  refresh(1);
+};
+el('size').onchange = () => refresh(1);
+el('prev').onclick = () => refresh(page - 1);
+el('next').onclick = () => refresh(page + 1);
+el('all').onchange = () => {
+  selection.clear();
+  if (el('all').checked) list.forEach((item) => selection.add(item.empId));
+  el('rows').querySelectorAll('input[type=checkbox]').forEach((check) => {
+    check.checked = el('all').checked;
+  });
+  syncSelection();
+};
+
+async function openEditor(id = null) {
+  setLoading(true);
+  try {
+    const data = id === null ? {} : await api('/emps/' + id);
+    editingId = id;
+    employee.reset();
+    for (const name of ['empName', 'gender', 'deptId', 'post', 'salary', 'hireDate', 'status']) {
+      if (data[name] != null) employee.elements[name].value = data[name];
+    }
+    el('editor-title').textContent = id === null ? '新增员工' : '编辑员工';
+    message('editor-notice');
+    editor.showModal();
+  } catch (error) {
+    message('notice', error.message);
+  } finally {
+    setLoading(false);
+  }
+}
+el('add').onclick = () => openEditor();
+el('cancel').onclick = () => editor.close();
+editor.addEventListener('cancel', (event) => {
+  if (saving) event.preventDefault();
+});
+employee.onsubmit = async (event) => {
+  event.preventDefault();
+  const data = Object.fromEntries(new FormData(employee));
+  for (const key of ['empName', 'gender', 'post']) data[key] = data[key].trim();
+  if (!data.empName || !data.gender || !data.post) {
+    message('editor-notice', '请填写姓名、性别和岗位。');
+    return;
+  }
+  for (const key of ['deptId', 'salary', 'status']) data[key] = Number(data[key]);
+  const creating = editingId === null;
+  if (!creating) data.empId = editingId;
+  saving = true;
+  el('save').disabled = true;
+  el('cancel').disabled = true;
+  message('editor-notice');
+  try {
+    await api('/emps', creating ? 'POST' : 'PUT', data);
+    editor.close();
+    await refresh(creating ? 1 : page, creating ? '员工已新增' : '员工信息已更新');
+  } catch (error) {
+    message('editor-notice', error.message);
+  } finally {
+    saving = false;
+    el('save').disabled = false;
+    el('cancel').disabled = false;
+  }
+};
+
+async function remove(ids, name) {
+  const label = name ? '员工「' + name + '」' : '选中的 ' + ids.length + ' 名员工';
+  if (!window.confirm('删除' + label + '？')) return;
+  setLoading(true);
+  try {
+    await (name ? api('/emps/' + ids[0], 'DELETE') : api('/emps', 'DELETE', ids));
+    await refresh(page, '删除成功');
+  } catch (error) {
+    message('notice', error.message);
+  } finally {
+    setLoading(false);
+  }
+}
+el('batch').onclick = () => remove([...selection]);
+
+showLogin();
+</script>
+</html>
